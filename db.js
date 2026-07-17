@@ -1,21 +1,18 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
+// Use DATABASE_URL if present, else fall back to individual vars
 const pool = new Pool({
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
-  database: process.env.DB_NAME,
+  connectionString: process.env.DATABASE_URL || `postgresql://${process.env.DB_USER}:${process.env.DB_PASSWORD}@${process.env.DB_HOST}:${process.env.DB_PORT}/${process.env.DB_NAME}`,
+  ssl: { rejectUnauthorized: false }
 });
 
 pool.on('connect', () => {
-  console.log('Connected to PostgreSQL database: mypadi');
+  console.log('Connected to PostgreSQL');
 });
 
 pool.on('error', (err) => {
-  console.error('Unexpected database error:', err);
-  process.exit(-1);
+  console.error('Database error:', err);
 });
 
 module.exports = pool;
